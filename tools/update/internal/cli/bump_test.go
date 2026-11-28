@@ -52,8 +52,8 @@ var _ = Describe("describeBump", func() {
 		after.Kubernetes["1.36"] = schema.CoreEntry{Version: "1.36.0"}
 		delete(after.Kubernetes, "1.34")
 		title, checks := describeBump(file("1.34.1", "1.35.1", "", ""), after, minorTarget)
-		Expect(title).To(Equal("kubernetes: track 1.36, retire 1.34"))
-		Expect(checks).To(Equal([]string{"core-1.36"}))
+		Expect(title).To(Equal("kubernetes: track 1.36.0, retire 1.34"))
+		Expect(checks).To(Equal([]string{"core-1.36", "consistency"}))
 	})
 })
 

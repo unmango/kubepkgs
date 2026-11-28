@@ -157,7 +157,7 @@ GITHUB_TOKEN is exported via `gh auth token` in `.envrc`.
 It runs `kubepkgs-update list`, then `kubepkgs-update bump <name>` once per name, and opens or updates one `update/<name>` PR per bump as the `package-updates` App.
 `kubernetes` bumps every minor's patch, `kubernetes-minor` runs `add-minor`, and every other name is one roster package.
 `bump` fills the hashes, prints the PR title as its last stdout line, and builds the checks its change touches, exiting 3 when they fail.
-Every GitHub release lookup skips a release younger than `MIN_RELEASE_AGE_DAYS`, which the workflow sets to 3, and `fetch-versions` never moves a pin down.
+Every GitHub release lookup skips a release younger than `MIN_RELEASE_AGE_DAYS`, 3 by default in `package-updates.yml`, and `fetch-versions` never moves a pin down.
 
 `.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds only the checks and packages whose `.drv` changed, on hosted `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` runners, and every output in the weekly scheduled run.
 The checks are derived from `packages.json` and filtered through `lib.meta.availableOn`, so a version bump changes what CI covers with no list to update, and the darwin leg resolves to kubectl per supported minor, kube-apiserver for the latest minor, etcd per distinct version, and `consistency`, `treefmt`, and `update`.

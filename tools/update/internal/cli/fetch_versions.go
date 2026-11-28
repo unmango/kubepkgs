@@ -116,8 +116,7 @@ func runFetchVersions(ctx context.Context, gh *ghclient.Client, path string, tar
 	return nil
 }
 
-// newer reports whether latest is a version above current. Under a minimum
-// release age the latest usable release can trail one already pinned.
+// Under a minimum release age the latest usable release can trail the pin.
 func newer(latest, current string) bool {
 	return latest != "" && semver.Compare("v"+latest, "v"+current) > 0
 }

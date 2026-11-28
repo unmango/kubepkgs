@@ -13,7 +13,6 @@ import (
 	"github.com/unmango/kubepkgs/tools/update/internal/schema"
 )
 
-// minorTarget is the package-updates name for adopting a new Kubernetes minor.
 const minorTarget = "kubernetes-minor"
 
 // ErrUnbuildable is a bump whose result does not build.
@@ -110,6 +109,10 @@ func newBumpCmd() *cobra.Command {
 			for _, check := range selectChecks(names, prefixes) {
 				attrs = append(attrs, ".#checks."+system+"."+check)
 			}
+			// A bare nix build would build packages.default instead.
+			if len(attrs) == 0 {
+				return fmt.Errorf("bump: no check matches %v", prefixes)
+			}
 			if err := nixtool.Build(ctx, stderr, attrs...); err != nil {
 				return fmt.Errorf("%w: %w", ErrUnbuildable, err)
 			}
@@ -126,7 +129,7 @@ func describeBump(before, after *schema.File, name string) (title string, prefix
 	case minorTarget:
 		for _, minor := range after.Supported {
 			if !slices.Contains(before.Supported, minor) {
-				changes = append(changes, "track "+minor)
+				changes = append(changes, "track "+after.Kubernetes[minor].Version)
 				prefixes = append(prefixes, "core-"+minor)
 			}
 		}
@@ -135,6 +138,8 @@ func describeBump(before, after *schema.File, name string) (title string, prefix
 				changes = append(changes, "retire "+minor)
 			}
 		}
+		// add-minor rewrites the README.
+		prefixes = append(prefixes, "consistency")
 		name = kubernetesTarget
 	case kubernetesTarget:
 		for _, minor := range after.Supported {

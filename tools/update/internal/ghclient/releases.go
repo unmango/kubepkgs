@@ -98,8 +98,7 @@ func (c *Client) LatestMinor(ctx context.Context, owner, repo string) (string, e
 	return strings.TrimPrefix(best, "v"), nil
 }
 
-// usable reports whether r is a published, non-draft, non-prerelease release
-// at least MinReleaseAge old. A release with no publish date counts as old.
+// A release with no publish date counts as old.
 func (c *Client) usable(r *github.RepositoryRelease) bool {
 	if r.GetDraft() || r.GetPrerelease() {
 		return false

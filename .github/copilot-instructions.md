@@ -31,7 +31,7 @@ There is no unit test suite for the K8s core/SIG packages themselves; `doCheck =
 "Testing" one of those means building it.
 (The `tools/update` Go CLI has its own ginkgo/gomega unit test suite, see below.)
 CI (`.github/workflows/ci.yml`) builds the flake checks and packages whose derivations changed on every PR/push to `main`, through `unmango/ci`'s `collection-ci.yml`.
-That is the whole build matrix: `flake.nix` derives the checks from `packages.json` (every core binary for `latest`, kubectl for each older supported minor, one build per distinct SIG version), so a version bump changes what CI covers with no list to maintain.
+`flake.nix` derives the checks from `packages.json` (every core binary for `latest`, kubectl for each older supported minor, one build per distinct SIG version), so a version bump changes what CI covers with no list to maintain.
 The Makefile holds no variables.
 
 ## Dependency / version update pipeline
@@ -47,7 +47,7 @@ Versions and hashes are data-driven, not hand-edited into `.nix` files, and the 
 - `make generate-hashes` (`nix run .#update -- generate-hashes`): fills in `srcHash`/`commit` via `nix-prefetch-github` + the GitHub API.
 - `make vendor-hashes` (`nix run .#update -- vendor-hashes`): resolves real `vendorHash` values by building with a fake hash and parsing the reported one.
 - `make update-releases`: the last three, in order.
-- `nix run .#update -- list` and `nix run .#update -- bump <name>`: what `.github/workflows/package-updates.yml` runs weekly, one `update/<name>` PR per package.
+- `nix run .#update -- list` and `nix run .#update -- bump <name>`: `.github/workflows/package-updates.yml` runs them weekly, one `update/<name>` PR per package.
 
 Each stage does only outstanding work.
 A Kubernetes record's `srcHash`/`commit` are written with the version they describe and cleared by `fetch-versions` on a bump; SIG records are keyed by the version they describe.
