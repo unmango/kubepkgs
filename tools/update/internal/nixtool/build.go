@@ -8,10 +8,10 @@ import (
 	"os/exec"
 )
 
-// CheckNames lists the flake's checks for system.
-func CheckNames(ctx context.Context, system string) ([]string, error) {
+// CheckNames lists the checks for system of the flake at root.
+func CheckNames(ctx context.Context, root, system string) ([]string, error) {
 	output, err := exec.CommandContext(ctx, "nix", "eval", "--json",
-		".#checks."+system, "--apply", "builtins.attrNames").Output()
+		root+"#checks."+system, "--apply", "builtins.attrNames").Output()
 	if err != nil {
 		return nil, fmt.Errorf("nixtool: listing checks: %w", err)
 	}

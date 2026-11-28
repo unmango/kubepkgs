@@ -101,13 +101,13 @@ func newBumpCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			names, err := nixtool.CheckNames(ctx, system)
+			names, err := nixtool.CheckNames(ctx, root, system)
 			if err != nil {
 				return err
 			}
 			var attrs []string
 			for _, check := range selectChecks(names, prefixes) {
-				attrs = append(attrs, ".#checks."+system+"."+check)
+				attrs = append(attrs, fmt.Sprintf("%s#checks.%s.%q", root, system, check))
 			}
 			// A bare nix build would build packages.default instead.
 			if len(attrs) == 0 {
