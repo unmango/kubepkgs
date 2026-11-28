@@ -4,8 +4,11 @@
 package ghclient
 
 import (
+	"fmt"
 	"net/http"
 	"os"
+	"strconv"
+	"time"
 
 	"github.com/google/go-github/v93/github"
 )
@@ -15,12 +18,27 @@ import (
 type Client struct {
 	gh    *github.Client
 	cache map[string][]*github.RepositoryRelease
+
+	// MinReleaseAge hides releases published more recently than this.
+	MinReleaseAge time.Duration
 }
 
 // NewFromEnv builds a Client authenticated via the GITHUB_TOKEN environment
-// variable (already exported via `gh auth token` in .envrc for local dev).
+// variable (already exported via `gh auth token` in .envrc for local dev),
+// with MinReleaseAge read from MIN_RELEASE_AGE_DAYS.
 func NewFromEnv() (*Client, error) {
-	return New(os.Getenv("GITHUB_TOKEN"))
+	c, err := New(os.Getenv("GITHUB_TOKEN"))
+	if err != nil {
+		return nil, err
+	}
+	if days := os.Getenv("MIN_RELEASE_AGE_DAYS"); days != "" {
+		n, err := strconv.Atoi(days)
+		if err != nil {
+			return nil, fmt.Errorf("ghclient: MIN_RELEASE_AGE_DAYS: %w", err)
+		}
+		c.MinReleaseAge = time.Duration(n) * 24 * time.Hour
+	}
+	return c, nil
 }
 
 // New builds a Client authenticated with the given token. An empty token

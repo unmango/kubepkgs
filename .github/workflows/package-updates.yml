@@ -1,0 +1,28 @@
+name: Package updates
+
+on:
+  schedule:
+    # 00:17 UTC Saturday: after 6 PM Friday in Chicago, under CDT or CST.
+    - cron: "17 0 * * 6"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  updates:
+    uses: unmango/ci/.github/workflows/package-updates.yml@30ae545a17dc3cd88663c8d0aa92ae374b62779c
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    with:
+      list: nix run .#update -- list
+      bump: nix run .#update -- bump
+      # A Kubernetes patch rebuilds the core binaries.
+      package-timeout-minutes: 120
+      client-id: ${{ vars.PACKAGE_UPDATES_APP_CLIENT_ID }}
+    secrets:
+      PACKAGE_UPDATES_APP_PRIVATE_KEY: ${{ secrets.PACKAGE_UPDATES_APP_PRIVATE_KEY }}

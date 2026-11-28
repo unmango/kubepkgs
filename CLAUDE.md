@@ -79,7 +79,7 @@ It is composition, not a core binary, so it lives there rather than in `core/def
 
 **`flake.nix`**: maps `releases.nix` through `mkRelease` to produce `legacyPackages.kubernetes`, wires up `treefmt` (nixfmt), derives `checks` from the same data (every core binary for `latest`, kubectl for each older supported minor, one build per distinct package version per roster so minors sharing a version are not built twice, plus `consistency`), filters both rosters through `lib.meta.availableOn` so a package only appears in the checks for a system it declares support for, exposes the `update` package (`nix/updater.nix`, the `tools/update` Go CLI packaged via `gomod2nix`'s `buildGoApplication`), and exposes `devShells.default` (gnumake + nixfmt + nix-prefetch-github + go + the `gomod2nix` CLI).
 
-**`tools/update/`**: first-party Go module implementing the update lifecycle (`add-minor`, `fetch-versions`, `generate-hashes`, `vendor-hashes` cobra subcommands of a single `kubepkgs-update` binary).
+**`tools/update/`**: first-party Go module implementing the update lifecycle (`add-minor`, `fetch-versions`, `generate-hashes`, `vendor-hashes`, `list`, `bump` cobra subcommands of a single `kubepkgs-update` binary).
 Packaged separately from core/sigs via `gomod2nix`/`buildGoApplication` (unrelated to the `buildGoModule` setup used for core/sigs, that migration, per commit `5025cf4`, is settled and unaffected by this).
 
 `internal/schema` owns `packages.json`: it is the only writer, and it emits deterministic key order (minors per `supported`, SIG versions per semver) so a regenerated file diffs cleanly.
@@ -134,7 +134,7 @@ A project that ships its own `vendor/` dir sets `deleteVendor = true` rather tha
 2. Run `make generate-hashes` then `make vendor-hashes` to fill the hashes `add-minor` deliberately leaves empty.
 
 Moving a SIG to a new version stays a separate, deliberate edit to `packages.json`.
-The `update` workflow runs step 1 and 2 weekly and opens a PR.
+The `package-updates` workflow runs both weekly as `bump kubernetes-minor` and opens a PR.
 
 ## Adding a new package
 
@@ -153,20 +153,18 @@ No Nix needs editing: `mk-release.nix` maps over whatever `packages.json` declar
 `direnv` + `use flake` provides the dev shell automatically.
 GITHUB_TOKEN is exported via `gh auth token` in `.envrc`.
 
-`.github/workflows/update.yml` runs weekly (and on demand), opening one PR for a new minor and a separate one for patch bumps.
-It does not run `nix flake check` itself; the PR it opens triggers `ci.yml`, which does.
+`.github/workflows/package-updates.yml` calls `unmango/ci`'s `package-updates.yml` on Friday evenings, Chicago time.
+It runs `kubepkgs-update list`, then `kubepkgs-update bump <name>` once per name, and opens or updates one `update/<name>` PR per bump as the `package-updates` App.
+`kubernetes` bumps every minor's patch, `kubernetes-minor` runs `add-minor`, and every other name is one roster package.
+`bump` fills the hashes, prints the PR title as its last stdout line, and builds the checks its change touches, exiting 3 when they fail.
+Every GitHub release lookup skips a release younger than `MIN_RELEASE_AGE_DAYS`, which the workflow sets to 3, and `fetch-versions` never moves a pin down.
 
-`.github/workflows/ci.yml` runs `nix flake check` on every PR/push to main, once per system the flake offers, each on a runner of that architecture: `x86_64-linux` on `thecluster` (the org-level `gha-runner-scale-set` under `unmango`), `aarch64-linux` on `ubuntu-24.04-arm`, `aarch64-darwin` on `macos-15`.
+`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds only the checks and packages whose `.drv` changed, on hosted `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` runners, and every output in the weekly scheduled run.
 The checks are derived from `packages.json` and filtered through `lib.meta.availableOn`, so a version bump changes what CI covers with no list to update, and the darwin leg resolves to kubectl per supported minor, kube-apiserver for the latest minor, etcd per distinct version, and `consistency`, `treefmt`, and `update`.
+Pushes to `main` push package outputs to the `unstoppablemango` cachix cache.
 
-The matrix job is `check`.
-A separate `build` job with `needs: [check]` and `if: always()` fails unless `needs.check.result` is `success`.
-The `main` ruleset requires a status check whose context is exactly `build`, which a matrix job cannot produce because its contexts carry the matrix values; the aggregator holds that context.
-Renaming it breaks merges on every PR, and the ruleset is managed by Pulumi in `UnstoppableMango/vcs`, not here.
-
-`thecluster`'s runner image ships a daemonless nix with an in-cluster `ncps` substituter set through `NIX_CONFIG`, and the runner has no sudo, so that leg skips `install-nix-action` and `magic-nix-cache-action` and runs `nix flake check` directly.
-The hosted legs push to the `unstoppablemango` cachix cache through the post-build hook `setup-nix` installs.
-`thecluster` does not push anywhere: that hook does not work with a daemonless nix, and x86_64-linux outputs deliberately stay on-prem rather than growing the cachix cache.
+The `required` job aggregates the call.
+The `main` ruleset, managed by Pulumi in `unmango/scm`, still requires a check named `build`, so a `build` job passes only when `required` did, until the ruleset moves to `required`.
 
 Hercules CI builds `x86_64-linux` only, per `herculesCI.ciSystems` in the `UnstoppableMango/nix-systems` input.
 aarch64 does not belong there: a job queued for an agent that does not exist sits pending forever.

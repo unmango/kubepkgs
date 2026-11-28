@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -156,5 +157,49 @@ var _ = Describe("LatestPatch with a project-specific tag prefix", func() {
 			"kubernetes", "autoscaler", "v", "1.34")
 		Expect(err).NotTo(HaveOccurred())
 		Expect(latest).To(Equal(""))
+	})
+})
+
+var _ = Describe("a minimum release age", func() {
+	var (
+		server *httptest.Server
+		client *ghclient.Client
+	)
+
+	BeforeEach(func() {
+		young := time.Now().Add(-24 * time.Hour).Format(time.RFC3339)
+		old := time.Now().Add(-10 * 24 * time.Hour).Format(time.RFC3339)
+		mux := http.NewServeMux()
+		mux.HandleFunc("/repos/kubernetes/kubernetes/releases", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			fmt.Fprintf(w, `[
+  {"tag_name": "v1.35.0", "published_at": %q},
+  {"tag_name": "v1.34.9", "published_at": %q},
+  {"tag_name": "v1.34.8", "published_at": %q},
+  {"tag_name": "v1.34.7"}
+]`, young, young, old)
+		})
+		server = httptest.NewServer(mux)
+
+		var err error
+		client, err = ghclient.NewWithHTTPClient(server.Client(), server.URL+"/")
+		Expect(err).NotTo(HaveOccurred())
+		client.MinReleaseAge = 3 * 24 * time.Hour
+	})
+
+	AfterEach(func() {
+		server.Close()
+	})
+
+	It("skips a patch published more recently", func() {
+		latest, err := client.LatestPatch(context.Background(), "kubernetes", "kubernetes", "v", "1.34")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(latest).To(Equal("1.34.8"))
+	})
+
+	It("skips a minor whose only release is more recent", func() {
+		minor, err := client.LatestMinor(context.Background(), "kubernetes", "kubernetes")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(minor).To(Equal("1.34"))
 	})
 })
