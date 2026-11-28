@@ -5,15 +5,18 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
+	"golang.org/x/mod/semver"
 
 	"github.com/unmango/kubepkgs/tools/update/internal/ghclient"
 	"github.com/unmango/kubepkgs/tools/update/internal/schema"
 )
 
 func newFetchVersionsCmd() *cobra.Command {
+	var targets []string
 	var dryRun bool
 	cmd := &cobra.Command{
 		Use:   "fetch-versions",
@@ -33,49 +36,57 @@ func newFetchVersionsCmd() *cobra.Command {
 				return err
 			}
 			return runFetchVersions(cmd.Context(), client,
-				packagesPath(root), dryRun, cmd.ErrOrStderr())
+				packagesPath(root), targets, dryRun, cmd.ErrOrStderr())
 		},
 	}
+	cmd.Flags().StringSliceVar(&targets, "target", nil,
+		"targets to bump: "+kubernetesTarget+" or a package name (default: all)")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "report what would change without writing packages.json")
 	return cmd
 }
 
-func runFetchVersions(ctx context.Context, gh *ghclient.Client, path string, dryRun bool, stderr io.Writer) error {
+func runFetchVersions(ctx context.Context, gh *ghclient.Client, path string, targets []string, dryRun bool, stderr io.Writer) error {
 	f, err := schema.Load(path)
 	if err != nil {
 		return err
 	}
 
 	changed := false
+	wanted := func(name string) bool { return len(targets) == 0 || slices.Contains(targets, name) }
 
 	for _, minor := range f.Supported {
-		entry := f.Kubernetes[minor]
+		if wanted(kubernetesTarget) {
+			entry := f.Kubernetes[minor]
 
-		latest, err := gh.LatestPatch(ctx, "kubernetes", "kubernetes", "v", minor)
-		if err != nil {
-			return fmt.Errorf("fetch-versions: kubernetes %s: %w", minor, err)
+			latest, err := gh.LatestPatch(ctx, "kubernetes", "kubernetes", "v", minor)
+			if err != nil {
+				return fmt.Errorf("fetch-versions: kubernetes %s: %w", minor, err)
+			}
+			if newer(latest, entry.Version) {
+				fmt.Fprintf(stderr, "kubernetes %s: %s -> %s\n", minor, entry.Version, latest)
+				entry.Version = latest
+				// The recorded hashes describe the version being replaced. Clear
+				// them so they can't be mistaken for the new version's, and so
+				// generate-hashes knows this entry is the one that needs work.
+				entry.SrcHash, entry.Commit = "", ""
+				changed = true
+			} else {
+				fmt.Fprintf(stderr, "kubernetes %s: %s (up to date)\n", minor, entry.Version)
+			}
+			f.Kubernetes[minor] = entry
 		}
-		if latest != "" && latest != entry.Version {
-			fmt.Fprintf(stderr, "kubernetes %s: %s -> %s\n", minor, entry.Version, latest)
-			entry.Version = latest
-			// The recorded hashes describe the version being replaced. Clear
-			// them so they can't be mistaken for the new version's, and so
-			// generate-hashes knows this entry is the one that needs work.
-			entry.SrcHash, entry.Commit = "", ""
-			changed = true
-		} else {
-			fmt.Fprintf(stderr, "kubernetes %s: %s (up to date)\n", minor, entry.Version)
-		}
-		f.Kubernetes[minor] = entry
 
 		for _, sig := range f.Packages {
+			if !wanted(sig.Name) {
+				continue
+			}
 			current := sig.Minors[minor]
 
 			latest, err := gh.LatestPatch(ctx, sig.Owner, sig.GitHubRepo(), sig.ReleaseTagPrefix(), minorOf(current))
 			if err != nil {
 				return fmt.Errorf("fetch-versions: %s %s: %w", sig.Name, minor, err)
 			}
-			if latest != "" && latest != current {
+			if newer(latest, current) {
 				fmt.Fprintf(stderr, "  %s %s: %s -> %s\n", sig.Name, minor, current, latest)
 				sig.Minors[minor] = latest
 				changed = true
@@ -103,6 +114,11 @@ func runFetchVersions(ctx context.Context, gh *ghclient.Client, path string, dry
 	}
 	fmt.Fprintf(stderr, "Wrote %s\n", path)
 	return nil
+}
+
+// Under a minimum release age the latest usable release can trail the pin.
+func newer(latest, current string) bool {
+	return latest != "" && semver.Compare("v"+latest, "v"+current) > 0
 }
 
 // minorOf strips the trailing patch component off a semver-ish "X.Y.Z"

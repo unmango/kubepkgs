@@ -30,8 +30,8 @@ nix build '.#checks.x86_64-linux."sig-cluster-api-1.9.11"'
 There is no unit test suite for the K8s core/SIG packages themselves; `doCheck = false` for all core + SIG `buildGoModule` packages.
 "Testing" one of those means building it.
 (The `tools/update` Go CLI has its own ginkgo/gomega unit test suite, see below.)
-CI (`.github/workflows/ci.yml`) runs `nix flake check` on every PR/push to `main`.
-That is the whole build matrix: `flake.nix` derives the checks from `packages.json` (every core binary for `latest`, kubectl for each older supported minor, one build per distinct SIG version), so a version bump changes what CI covers with no list to maintain.
+CI (`.github/workflows/ci.yml`) builds the flake checks and packages whose derivations changed on every PR/push to `main`, through `unmango/ci`'s `collection-ci.yml`.
+`flake.nix` derives the checks from `packages.json` (every core binary for `latest`, kubectl for each older supported minor, one build per distinct SIG version), so a version bump changes what CI covers with no list to maintain.
 The Makefile holds no variables.
 
 ## Dependency / version update pipeline
@@ -47,6 +47,7 @@ Versions and hashes are data-driven, not hand-edited into `.nix` files, and the 
 - `make generate-hashes` (`nix run .#update -- generate-hashes`): fills in `srcHash`/`commit` via `nix-prefetch-github` + the GitHub API.
 - `make vendor-hashes` (`nix run .#update -- vendor-hashes`): resolves real `vendorHash` values by building with a fake hash and parsing the reported one.
 - `make update-releases`: the last three, in order.
+- `nix run .#update -- list` and `nix run .#update -- bump <name>`: `.github/workflows/package-updates.yml` runs them weekly, one `update/<name>` PR per package.
 
 Each stage does only outstanding work.
 A Kubernetes record's `srcHash`/`commit` are written with the version they describe and cleared by `fetch-versions` on a bump; SIG records are keyed by the version they describe.
@@ -91,7 +92,7 @@ Narrower runs go through the CLI: `nix run .#update -- generate-hashes --target 
 - **Reproducibility pins:** core `ldflags` set `buildDate` to the epoch and `gitTreeState` to `clean`; `commit` comes from `packages.json`.
 - **Adding a K8s minor:** `make add-minor`, then `make generate-hashes` and `make vendor-hashes` to fill the hashes it leaves empty.
   `make fetch-versions` will not add a minor for you.
-  `.github/workflows/update.yml` does all of this weekly and opens a PR.
+  `.github/workflows/package-updates.yml` does all of this weekly as `bump kubernetes-minor` and opens a PR.
 - **Rosters:** tracked packages live in `sigs` (Kubernetes SIG projects) or `deps` (things a control plane needs that Kubernetes does not own, e.g. etcd), exposed at `kubernetes."1.XX".sigs.<name>` / `.deps.<name>`.
   The two are handled by the same code parameterised by roster; names must be unique across both.
 - **`subdir` vs `modRoot`:** `subdir` narrows the fetched source; `modRoot` keeps the whole source and picks the module to build.

@@ -27,8 +27,10 @@ func newRootCmd() *cobra.Command {
 		"repository root (default: auto-detected via git rev-parse --show-toplevel)")
 
 	cmd.AddCommand(newAddMinorCmd())
+	cmd.AddCommand(newBumpCmd())
 	cmd.AddCommand(newFetchVersionsCmd())
 	cmd.AddCommand(newGenerateHashesCmd())
+	cmd.AddCommand(newListCmd())
 	cmd.AddCommand(newSyncDocsCmd())
 	cmd.AddCommand(newVendorHashesCmd())
 	return cmd

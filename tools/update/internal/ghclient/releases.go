@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/google/go-github/v93/github"
 	"golang.org/x/mod/semver"
@@ -45,7 +46,7 @@ func (c *Client) LatestPatch(ctx context.Context, owner, repo, tagPrefix, minorP
 
 	var best string
 	for _, r := range releases {
-		if r.GetDraft() || r.GetPrerelease() {
+		if !c.usable(r) {
 			continue
 		}
 		tag := r.GetTagName()
@@ -83,7 +84,7 @@ func (c *Client) LatestMinor(ctx context.Context, owner, repo string) (string, e
 
 	var best string
 	for _, r := range releases {
-		if r.GetDraft() || r.GetPrerelease() {
+		if !c.usable(r) {
 			continue
 		}
 		minor := semver.MajorMinor(r.GetTagName())
@@ -95,4 +96,12 @@ func (c *Client) LatestMinor(ctx context.Context, owner, repo string) (string, e
 		}
 	}
 	return strings.TrimPrefix(best, "v"), nil
+}
+
+// A release with no publish date counts as old.
+func (c *Client) usable(r *github.RepositoryRelease) bool {
+	if r.GetDraft() || r.GetPrerelease() {
+		return false
+	}
+	return c.MinReleaseAge == 0 || r.GetPublishedAt().Before(time.Now().Add(-c.MinReleaseAge))
 }
