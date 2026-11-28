@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -51,6 +52,10 @@ func newBumpCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root, err := resolveRepoRoot()
 			if err != nil {
+				return err
+			}
+			// A relative flake reference would name a registry entry.
+			if root, err = filepath.Abs(root); err != nil {
 				return err
 			}
 			gh, err := ghclient.NewFromEnv()
