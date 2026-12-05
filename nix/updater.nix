@@ -5,6 +5,7 @@
   lib,
   git,
   nix,
+  nix-prefetch-git,
   nix-prefetch-github,
 }:
 let
@@ -39,6 +40,8 @@ buildGoApplication {
         lib.makeBinPath [
           git
           nix
+          # Without it, nix-prefetch-github falls back to <nixpkgs>, which CI lacks.
+          nix-prefetch-git
           nix-prefetch-github
         ]
       }
