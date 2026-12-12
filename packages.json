@@ -343,31 +343,21 @@
       "path": "etcd/etcdutl",
       "modRoot": "./etcdutl",
       "minors": {
-        "1.34": "3.6.5",
-        "1.35": "3.6.6",
-        "1.36": "3.6.8",
-        "1.37": "3.7.0"
+        "1.34": "3.6.17",
+        "1.35": "3.6.17",
+        "1.36": "3.6.17",
+        "1.37": "3.7.4"
       },
       "versions": {
-        "3.6.5": {
-          "commit": "a0614505aff9b8ff469e9c59c2d979a5936d13f4",
-          "srcHash": "sha256-d0Ujg9ynnnSW0PYYYrNEmPtLnYW2HcCl+zcVo8ACiS0=",
-          "vendorHash": "sha256-funO7EEJs28w4sk4sHVA/KR1TiHumVKNs0Gn/xFl4ig="
+        "3.6.17": {
+          "commit": "0689586e360e2c6b46f95ad5634c25d5fa1683db",
+          "srcHash": "sha256-xPNgHQ5++zsfNg1+m1GUMq8E7izLecBhlNqxwoSTqP4=",
+          "vendorHash": "sha256-qgUSJ2nO7dZ8wo0Pp/faUxsQZ7tEkLKB0dYop2p4uUA="
         },
-        "3.6.6": {
-          "commit": "d2809cf0019f84c221e026bb2ac6486d011b1d91",
-          "srcHash": "sha256-MFkO2Rv38TQeREJ3zHgRdj3thnMK0ci3laEjn4CaXHs=",
-          "vendorHash": "sha256-xxq9t47985fA9fDvaanq2sPgUDZJDT2w46zp3pggryo="
-        },
-        "3.6.8": {
-          "commit": "4e814e204934c3c682d9e185db1dfb646d2510b3",
-          "srcHash": "sha256-dNoQ+KKHZoi9GAqjyKPOpEJUwN6FID1tKfMiMknG7Dc=",
-          "vendorHash": "sha256-6vzClDji9O2SGnKL3lsv3AUbCt/BicsDy1sPeuPdGXk="
-        },
-        "3.7.0": {
-          "commit": "4d71f7c83a2cef992d57abd3284edfaf66c91a4a",
-          "srcHash": "sha256-53MkASU9lfnTivu+dniBXSSbH/Vs1rsuydQ+RYlX3T0=",
-          "vendorHash": "sha256-6um6K6tjnq7cVz80gkmDmzFtVztl0f9bnO4Jl4xAELg="
+        "3.7.4": {
+          "commit": "2e8a5c99e4982c8d4c521be15364ea4c5c68a489",
+          "srcHash": "sha256-cml5WxaPa9zh1h26hD0o48rKIWdf/TuUKPCT0SboEGc=",
+          "vendorHash": "sha256-qWZCF/NT/lG/y3WjP9joOx2hmveFXeWu/AC2RN6yrDw="
         }
       }
     },
