@@ -37,7 +37,7 @@
         "1.34": "1.9.11",
         "1.35": "1.9.11",
         "1.36": "1.10.10",
-        "1.37": "1.14.1"
+        "1.37": "1.14.5"
       },
       "versions": {
         "1.9.11": {
@@ -50,10 +50,10 @@
           "srcHash": "sha256-oWlrMABq8kv+2v5odfCNiWv8KzwuqZ1jFbotkcOAvVg=",
           "vendorHash": "sha256-Jbn/R1ugcxdJVSGCiS9qxaf8A1/3OZnOHrI8G3pa584="
         },
-        "1.14.1": {
-          "commit": "72ec15079db2b5ef4c624437ec241a6eb942f1e0",
-          "srcHash": "sha256-soGYa26kUOrt7oBwQxnYdTwLfvYN6KgsthCbDqpFE7Q=",
-          "vendorHash": "sha256-B6nWwlKrfnkkUf3ZtUPA9A82DJQ9qJJeTpz7leDGwT8="
+        "1.14.5": {
+          "commit": "1309d8653fe05a5a60277ce4412c1f0404450dc1",
+          "srcHash": "sha256-OHcl7AIs6FFGQvZlJPodG7LOxlXTQhPEvOJlnzQ9Sm8=",
+          "vendorHash": "sha256-sdPpP5kejJYYCpeVjebuqooeP5L+IzLUU0nEhkcrjjg="
         }
       }
     },
