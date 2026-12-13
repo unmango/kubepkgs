@@ -251,16 +251,16 @@
       "tagPrefix": "kustomize/v",
       "subdir": "kustomize",
       "minors": {
-        "1.34": "5.8.1",
-        "1.35": "5.8.1",
-        "1.36": "5.8.1",
-        "1.37": "5.8.1"
+        "1.34": "5.8.3",
+        "1.35": "5.8.3",
+        "1.36": "5.8.3",
+        "1.37": "5.8.3"
       },
       "versions": {
-        "5.8.1": {
-          "commit": "9790a1c3efd2fd35f1b768d495112834176581c1",
-          "srcHash": "sha256-IFof+h6GBlI19ygufNvQ6HgwGbmS0xR5CmrFafknHf0=",
-          "vendorHash": "sha256-3y7uqNUZcWqUq1XuttXsrVazRgsatE0/q7VCjKNj+EY="
+        "5.8.3": {
+          "commit": "6e4452f7b136fb9a261afe60830867a875183a71",
+          "srcHash": "sha256-eSb1XL8qdSfOKU3IO4epstT/Q1c5X9YQMbJFyd/3xzI=",
+          "vendorHash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
         }
       }
     }
