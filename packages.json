@@ -273,21 +273,21 @@
       "path": "etcd/etcd",
       "modRoot": "./server",
       "minors": {
-        "1.34": "3.6.17",
-        "1.35": "3.6.17",
-        "1.36": "3.6.17",
-        "1.37": "3.7.4"
+        "1.34": "3.6.18",
+        "1.35": "3.6.18",
+        "1.36": "3.6.18",
+        "1.37": "3.7.5"
       },
       "versions": {
-        "3.6.17": {
-          "commit": "0689586e360e2c6b46f95ad5634c25d5fa1683db",
-          "srcHash": "sha256-xPNgHQ5++zsfNg1+m1GUMq8E7izLecBhlNqxwoSTqP4=",
-          "vendorHash": "sha256-1GugyQiussvJ+2bPeg2B23hlBQU9gskTFv2Eiqw7hw8="
+        "3.6.18": {
+          "commit": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+          "srcHash": "sha256-mbhVPc59LxJzLvhRdzhYTyGopOKdZnZ9C32t/KKgyoA=",
+          "vendorHash": "sha256-LVrS1Y8xcPVueG4iOb4r2noWSU9K8VvZqAXScPuUlnE="
         },
-        "3.7.4": {
-          "commit": "2e8a5c99e4982c8d4c521be15364ea4c5c68a489",
-          "srcHash": "sha256-cml5WxaPa9zh1h26hD0o48rKIWdf/TuUKPCT0SboEGc=",
-          "vendorHash": "sha256-A1oIxpTw0LbJ+0nIat+oPnet0opSUBeL39DtemV61qk="
+        "3.7.5": {
+          "commit": "fa584c3d18508839a18415675572391aeacd0646",
+          "srcHash": "sha256-it7ofBFoGFjx6bfcUQgHYGnnfrW4rLZlSWdrue4+Ags=",
+          "vendorHash": "sha256-ZkHXE/P5J/h+XqgZ4/2CmA6HSu6RMsLSQxQ7QZuQ77s="
         }
       }
     },
